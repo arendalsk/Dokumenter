@@ -1,16 +1,14 @@
 {
   "name": "ASK PDF-Signering",
   "short_name": "ASK PDF-Signering",
-  "description": "Signer og skriv ut PDF-dokumenter",
-  "id": "/Dokumenter/",
-  "start_url": "/Dokumenter/",
-  "scope": "/Dokumenter/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#242222",
   "theme_color": "#211f1f",
   "icons": [
     {
-      "src": "./ASK_gold_triangel_uten_bakgrunn.png",
+      "src": "/ASK_gold_triangel_uten_bakgrunn.png",
       "sizes": "any",
       "type": "image/png",
       "purpose": "any"
