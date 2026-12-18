@@ -10,9 +10,9 @@
   "theme_color": "#211f1f",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "ASK_gold_triangel_uten_bakgrunn.png",
+      "type": "image/png",
       "sizes": "any",
-      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
