@@ -6,51 +6,98 @@
 <title>PDF-signering</title>
 
 <style>
+:root {
+    color-scheme: dark;
+    --bg: #242222;
+    --card: #333131;
+    --gold: #a6852d;
+    --bright: #ffd15c;
+    --text: #f5f5f5;
+    --line: #55504b;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: #f2f5f9;
     margin: 0;
-    color: #172334;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.6 Arial, Helvetica, sans-serif;
 }
 
 header {
-    background: #153e69;
-    color: white;
-    padding: 20px;
+    background: #211f1f;
     text-align: center;
+    padding: 15px 16px 20px;
+    border-bottom: 3px solid var(--gold);
 }
 
-header h1 {
-    margin: 0 0 8px;
+.brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.brand img {
+    width: 105px;
+    height: 105px;
+    object-fit: contain;
 }
 
 main {
-    max-width: 950px;
-    margin: auto;
-    padding: 15px;
+    max-width: 900px;
+    margin: 38px auto;
+    padding: 0 18px;
+}
+
+.section-heading {
+    border-left: 3px solid var(--bright);
+    padding: 5px 0 5px 15px;
+    margin-bottom: 24px;
+}
+
+.section-heading h1 {
+    font-size: 25px;
+    line-height: 1.2;
+    margin: 2px 0;
+    color: white;
 }
 
 .panel {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 8px #00000015;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 22px;
+    margin-bottom: 18px;
 }
 
-button {
-    background: #1769aa;
+.panel h3 {
+    margin: 0 0 12px;
     color: white;
-    border: none;
-    padding: 12px 16px;
+    font-size: 16px;
+}
+
+.panel p {
+    margin: 14px 0;
+}
+
+button,
+input::file-selector-button {
+    border: 1px solid #8d793d;
     border-radius: 7px;
+    background: #55492f;
+    color: var(--bright);
+    font: 700 13px Arial, sans-serif;
+    padding: 12px 16px;
+    margin: 5px 7px 5px 0;
     cursor: pointer;
-    margin: 5px 3px;
-    font-size: 15px;
+}
+
+button:hover:not(:disabled),
+input::file-selector-button:hover {
+    background: #746036;
 }
 
 button:disabled {
@@ -58,39 +105,69 @@ button:disabled {
     cursor: not-allowed;
 }
 
-button:hover:not(:disabled) {
-    background: #104d80;
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--bright);
+    outline-offset: 2px;
 }
 
-.green {
-    background: #218348;
+#downloadPDF {
+    background: #34674c;
+    color: white;
+    border-color: #498a65;
 }
 
-.green:hover:not(:disabled) {
-    background: #176235;
+#clearSignature {
+    background: #454242;
+    color: white;
+    border-color: #666;
+}
+
+input[type="file"] {
+    max-width: 100%;
+    color: #eee;
+    padding: 10px;
+    border: 1px solid #5a5550;
+    border-radius: 6px;
+    background: #292727;
 }
 
 #signaturePad {
+    display: block;
     width: 100%;
     height: 160px;
-    border: 2px solid #a4b6c8;
+    border: 1px solid #736a58;
     border-radius: 8px;
-    background: white;
     touch-action: none;
-    display: block;
-    margin: 10px 0;
+    background: #fdfdfd;
+    margin: 12px 0;
+}
+
+.help {
+    color: #d1ceca;
+    line-height: 1.65;
+    margin: 8px 0 14px;
+}
+
+#status {
+    color: var(--bright);
+    min-height: 25px;
+    margin-top: 10px;
+    font-weight: 600;
 }
 
 #pages {
     display: grid;
-    gap: 20px;
+    gap: 24px;
+    max-width: 850px;
+    margin: auto;
 }
 
 .pdf-page {
     position: relative;
-    background: white;
-    box-shadow: 0 3px 12px #00000030;
     width: 100%;
+    background: white;
+    box-shadow: 0 6px 20px #0007;
     touch-action: manipulation;
 }
 
@@ -118,39 +195,28 @@ button:hover:not(:disabled) {
     position: absolute;
     right: -12px;
     top: -15px;
-    background: #bd3030;
-    padding: 3px 8px;
-    font-size: 14px;
-}
-
-#status {
-    color: #176235;
-    margin-top: 12px;
-    min-height: 20px;
-}
-
-.help {
-    color: #536477;
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-input[type="file"] {
-    max-width: 100%;
-    margin: 10px 0;
+    background: #b52c2c;
+    color: white;
+    padding: 2px 7px;
 }
 
 @media (max-width: 600px) {
-    header h1 {
-        font-size: 23px;
+    main {
+        margin: 20px auto;
+        padding: 0 12px;
     }
 
     .panel {
-        padding: 15px;
+        padding: 16px;
+    }
+
+    .brand img {
+        width: 80px;
+        height: 80px;
     }
 
     button {
-        font-size: 14px;
+        padding: 11px;
     }
 }
 </style>
@@ -159,11 +225,19 @@ input[type="file"] {
 <body>
 
 <header>
-    <h1>PDF-signering</h1>
-    <div>Signer dokumenter med finger eller mus</div>
+    <div class="brand">
+        <img
+            src="ASK_gold_triangel_uten_bakgrunn.png"
+            alt="ASK-logo"
+        >
+    </div>
 </header>
 
 <main>
+
+<div class="section-heading">
+    <h1>PDF-signering</h1>
+</div>
 
 <section class="panel">
 
@@ -174,6 +248,8 @@ input[type="file"] {
         id="pdfFile"
         accept=".pdf,application/pdf"
     >
+
+    <br><br>
 
     <h3>2. Tegn signaturen</h3>
 
@@ -193,17 +269,16 @@ input[type="file"] {
     </button>
 
     <p class="help">
-        Når du har trykket «Bruk signatur»,
-        trykker du på ønsket sted i PDF-dokumentet.
-        Du kan dra signaturen for å flytte den.
-        Tegn en ny signatur for neste person.
+        Trykk «Bruk signatur» og deretter på ønsket sted
+        i PDF-dokumentet. Dra signaturen for å flytte den.
+        Du kan legge til flere signaturer.
     </p>
 
-    <hr>
+    <hr style="border:0;border-top:1px solid #55504b;margin:20px 0;">
 
     <h3>3. Lagre eller skriv ut</h3>
 
-    <button id="downloadPDF" class="green" disabled>
+    <button id="downloadPDF" disabled>
         Last ned signert PDF
     </button>
 
@@ -248,7 +323,7 @@ function setupSignaturePad() {
     ctx.lineWidth = 2.5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#142536";
+    ctx.strokeStyle = "#172b45";
 }
 
 setupSignaturePad();
@@ -345,10 +420,11 @@ $("pdfFile").addEventListener("change", async event => {
 
         $("pages").replaceChildren();
 
-        for (let pageNumber = 1;
-             pageNumber <= pdfDocument.numPages;
-             pageNumber++) {
-
+        for (
+            let pageNumber = 1;
+            pageNumber <= pdfDocument.numPages;
+            pageNumber++
+        ) {
             const page = await pdfDocument.getPage(pageNumber);
 
             const viewport = page.getViewport({
@@ -413,7 +489,6 @@ $("pdfFile").addEventListener("change", async event => {
 });
 
 function addSignature(pageIndex, x, y, imageData) {
-
     const signature = {
         page: pageIndex,
         x: Math.max(0, Math.min(0.75, x)),
@@ -515,7 +590,6 @@ function addSignature(pageIndex, x, y, imageData) {
 }
 
 async function generateSignedPDF() {
-
     if (!originalPDF) {
         throw new Error("Last opp en PDF først.");
     }
@@ -525,7 +599,6 @@ async function generateSignedPDF() {
     );
 
     for (const signature of signatures) {
-
         const page = pdf.getPage(signature.page);
 
         const pngImage = await pdf.embedPng(signature.image);
@@ -553,14 +626,11 @@ async function createPDFBlob() {
 }
 
 $("downloadPDF").addEventListener("click", async () => {
-
     try {
         const blob = await createPDFBlob();
-
         const url = URL.createObjectURL(blob);
 
         const link = document.createElement("a");
-
         link.href = url;
         link.download = "signert.pdf";
 
@@ -568,9 +638,7 @@ $("downloadPDF").addEventListener("click", async () => {
         link.click();
         link.remove();
 
-        setTimeout(() => {
-            URL.revokeObjectURL(url);
-        }, 60000);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
 
     } catch (error) {
         alert("Feil ved lagring: " + error.message);
@@ -578,10 +646,8 @@ $("downloadPDF").addEventListener("click", async () => {
 });
 
 $("printPDF").addEventListener("click", async () => {
-
     try {
         const blob = await createPDFBlob();
-
         const url = URL.createObjectURL(blob);
 
         const printWindow = window.open(url, "_blank");
@@ -593,13 +659,10 @@ $("printPDF").addEventListener("click", async () => {
             );
         } else {
             $("status").textContent =
-                "PDF åpnet i ny fane. " +
-                "Velg Skriv ut i PDF-viseren.";
+                "PDF åpnet i ny fane. Velg Skriv ut i PDF-viseren.";
         }
 
-        setTimeout(() => {
-            URL.revokeObjectURL(url);
-        }, 120000);
+        setTimeout(() => URL.revokeObjectURL(url), 120000);
 
     } catch (error) {
         alert("Feil ved utskrift: " + error.message);
