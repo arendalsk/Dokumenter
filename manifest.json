@@ -1,15 +1,15 @@
 {
   "name": "ASK PDF-Signering",
   "short_name": "ASK PDF-Signering",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#242222",
   "theme_color": "#211f1f",
   "icons": [
     {
-      "src": "/ASK_gold_triangel_uten_bakgrunn.png",
-      "sizes": "any",
+      "src": "./ASK_gold_triangel_uten_bakgrunn.png",
+      "sizes": "192x192 512x512",
       "type": "image/png",
       "purpose": "any"
     }
