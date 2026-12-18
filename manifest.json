@@ -1,0 +1,19 @@
+{
+  "name": "Arendal SK PDF-signering",
+  "short_name": "ASK Signering",
+  "description": "Signer og skriv ut PDF-dokumenter",
+  "id": "/Dokumenter/",
+  "start_url": "/Dokumenter/",
+  "scope": "/Dokumenter/",
+  "display": "standalone",
+  "background_color": "#242222",
+  "theme_color": "#211f1f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
