@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF-signering</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #242222;
+    --card: #333131;
+    --gold: #a6852d;
+    --bright: #ffd15c;
+    --text: #f5f5f5;
+    --line: #55504b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.6 Arial, Helvetica, sans-serif;
+}
+
+header {
+    background: #211f1f;
+    text-align: center;
+    padding: 15px 16px 20px;
+    border-bottom: 3px solid var(--gold);
+}
+
+.brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.brand img {
+    width: 105px;
+    height: 105px;
+    object-fit: contain;
+}
+
+main {
+    max-width: 900px;
+    margin: 38px auto;
+    padding: 0 18px;
+}
+
+.section-heading {
+    border-left: 3px solid var(--bright);
+    padding: 5px 0 5px 15px;
+    margin-bottom: 24px;
+}
+
+.section-heading h1 {
+    font-size: 25px;
+    line-height: 1.2;
+    margin: 2px 0;
+    color: white;
+}
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.panel h3 {
+    margin: 0 0 12px;
+    color: white;
+    font-size: 16px;
+}
+
+.panel p {
+    margin: 14px 0;
+}
+
+button,
+input::file-selector-button {
+    border: 1px solid #8d793d;
+    border-radius: 7px;
+    background: #55492f;
+    color: var(--bright);
+    font: 700 13px Arial, sans-serif;
+    padding: 12px 16px;
+    margin: 5px 7px 5px 0;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled),
+input::file-selector-button:hover {
+    background: #746036;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--bright);
+    outline-offset: 2px;
+}
+
+#downloadPDF {
+    background: #34674c;
+    color: white;
+    border-color: #498a65;
+}
+
+#clearSignature {
+    background: #454242;
+    color: white;
+    border-color: #666;
+}
+
+input[type="file"] {
+    max-width: 100%;
+    color: #eee;
+    padding: 10px;
+    border: 1px solid #5a5550;
+    border-radius: 6px;
+    background: #292727;
+}
+
+#signaturePad {
+    display: block;
+    width: 100%;
+    height: 160px;
+    border: 1px solid #736a58;
+    border-radius: 8px;
+    touch-action: none;
+    background: #fdfdfd;
+    margin: 12px 0;
+}
+
+.help {
+    color: #d1ceca;
+    line-height: 1.65;
+    margin: 8px 0 14px;
+}
+
+#status {
+    color: var(--bright);
+    min-height: 25px;
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+#pages {
+    display: grid;
+    gap: 24px;
+    max-width: 850px;
+    margin: auto;
+}
+
+.pdf-page {
+    position: relative;
+    width: 100%;
+    background: white;
+    box-shadow: 0 6px 20px #0007;
+    touch-action: manipulation;
+}
+
+.pdf-page canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.signature {
+    position: absolute;
+    border: 1px dashed #1473bb;
+    touch-action: none;
+    cursor: move;
+}
+
+.signature img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.signature .remove {
+    position: absolute;
+    right: -12px;
+    top: -15px;
+    background: #b52c2c;
+    color: white;
+    padding: 2px 7px;
+}
+
+@media (max-width: 600px) {
+    main {
+        margin: 20px auto;
+        padding: 0 12px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .brand img {
+        width: 80px;
+        height: 80px;
+    }
+
+    button {
+        padding: 11px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <img
+            src="ASK_gold_triangel_uten_bakgrunn.png"
+            alt="ASK-logo"
+        >
+    </div>
+</header>
+
+<main>
+
+<div class="section-heading">
+    <h1>PDF-signering</h1>
+</div>
+
+<section class="panel">
+
+    <h3>1. Last opp PDF</h3>
+
+    <input
+        type="file"
+        id="pdfFile"
+        accept=".pdf,application/pdf"
+    >
+
+    <br><br>
+
+    <h3>2. Tegn signaturen</h3>
+
+    <p class="help">
+        Bruk fingeren på mobil eller nettbrett,
+        eller musen på PC.
+    </p>
+
+    <canvas id="signaturePad"></canvas>
+
+    <button id="clearSignature">
+        Tøm signatur
+    </button>
+
+    <button id="useSignature">
+        Bruk signatur
+    </button>
+
+    <p class="help">
+        Trykk «Bruk signatur» og deretter på ønsket sted
+        i PDF-dokumentet. Dra signaturen for å flytte den.
+        Du kan legge til flere signaturer.
+    </p>
+
+    <hr style="border:0;border-top:1px solid #55504b;margin:20px 0;">
+
+    <h3>3. Lagre eller skriv ut</h3>
+
+    <button id="downloadPDF" disabled>
+        Last ned signert PDF
+    </button>
+
+    <button id="printPDF" disabled>
+        Skriv ut
+    </button>
+
+    <div id="status" role="status" aria-live="polite"></div>
+
+</section>
+
+<div id="pages"></div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+let originalPDF = null;
+let pdfDocument = null;
+let signatures = [];
+let activeSignature = null;
+let renderedPages = [];
+
+const signaturePad = $("signaturePad");
+const ctx = signaturePad.getContext("2d");
+
+function setupSignaturePad() {
+    const rect = signaturePad.getBoundingClientRect();
+    const scale = window.devicePixelRatio || 1;
+
+    signaturePad.width = Math.round(rect.width * scale);
+    signaturePad.height = Math.round(rect.height * scale);
+
+    ctx.scale(scale, scale);
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#172b45";
+}
+
+setupSignaturePad();
+
+let drawing = false;
+let hasSignature = false;
+
+function getPointerPosition(event) {
+    const rect = signaturePad.getBoundingClientRect();
+
+    return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+    };
+}
+
+signaturePad.addEventListener("pointerdown", event => {
+    drawing = true;
+    hasSignature = true;
+
+    signaturePad.setPointerCapture(event.pointerId);
+
+    const pos = getPointerPosition(event);
+
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+    ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
+    ctx.stroke();
+});
+
+signaturePad.addEventListener("pointermove", event => {
+    if (!drawing) return;
+
+    const pos = getPointerPosition(event);
+
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+});
+
+signaturePad.addEventListener("pointerup", () => {
+    drawing = false;
+});
+
+signaturePad.addEventListener("pointercancel", () => {
+    drawing = false;
+});
+
+$("clearSignature").addEventListener("click", () => {
+    ctx.clearRect(
+        0,
+        0,
+        signaturePad.width,
+        signaturePad.height
+    );
+
+    hasSignature = false;
+});
+
+$("useSignature").addEventListener("click", () => {
+    if (!hasSignature) {
+        alert("Tegn signaturen først.");
+        return;
+    }
+
+    activeSignature = signaturePad.toDataURL("image/png");
+
+    $("status").textContent =
+        "Trykk på ønsket sted i PDF-en for å plassere signaturen.";
+});
+
+$("pdfFile").addEventListener("change", async event => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (
+        file.type !== "application/pdf" &&
+        !file.name.toLowerCase().endsWith(".pdf")
+    ) {
+        alert("Du må velge en PDF-fil.");
+        return;
+    }
+
+    try {
+        originalPDF = await file.arrayBuffer();
+
+        pdfDocument = await pdfjsLib.getDocument({
+            data: new Uint8Array(originalPDF.slice(0))
+        }).promise;
+
+        signatures = [];
+        renderedPages = [];
+        activeSignature = null;
+
+        $("pages").replaceChildren();
+
+        for (
+            let pageNumber = 1;
+            pageNumber <= pdfDocument.numPages;
+            pageNumber++
+        ) {
+            const page = await pdfDocument.getPage(pageNumber);
+
+            const viewport = page.getViewport({
+                scale: 1.5
+            });
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "pdf-page";
+
+            const canvas = document.createElement("canvas");
+
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            wrapper.appendChild(canvas);
+            $("pages").appendChild(wrapper);
+
+            await page.render({
+                canvasContext: canvas.getContext("2d"),
+                viewport: viewport
+            }).promise;
+
+            renderedPages.push({
+                wrapper: wrapper,
+                canvas: canvas
+            });
+
+            wrapper.addEventListener("click", event => {
+                if (!activeSignature) return;
+
+                if (event.target.closest(".signature")) {
+                    return;
+                }
+
+                const rect = wrapper.getBoundingClientRect();
+
+                const x =
+                    (event.clientX - rect.left) / rect.width;
+
+                const y =
+                    (event.clientY - rect.top) / rect.height;
+
+                addSignature(
+                    pageNumber - 1,
+                    x,
+                    y,
+                    activeSignature
+                );
+            });
+        }
+
+        $("downloadPDF").disabled = false;
+        $("printPDF").disabled = false;
+
+        $("status").textContent =
+            pdfDocument.numPages + " PDF-sider lastet inn.";
+
+    } catch (error) {
+        $("status").textContent =
+            "Kunne ikke åpne PDF: " + error.message;
+    }
+});
+
+function addSignature(pageIndex, x, y, imageData) {
+    const signature = {
+        page: pageIndex,
+        x: Math.max(0, Math.min(0.75, x)),
+        y: Math.max(0, Math.min(0.90, y)),
+        width: 0.23,
+        height: 0.085,
+        image: imageData
+    };
+
+    signatures.push(signature);
+
+    const element = document.createElement("div");
+    element.className = "signature";
+
+    element.style.width = (signature.width * 100) + "%";
+    element.style.height = (signature.height * 100) + "%";
+
+    const image = document.createElement("img");
+    image.src = imageData;
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "remove";
+    removeButton.textContent = "×";
+    removeButton.title = "Fjern signatur";
+
+    removeButton.addEventListener("click", () => {
+        const index = signatures.indexOf(signature);
+
+        if (index !== -1) {
+            signatures.splice(index, 1);
+        }
+
+        element.remove();
+    });
+
+    element.appendChild(image);
+    element.appendChild(removeButton);
+
+    renderedPages[pageIndex].wrapper.appendChild(element);
+
+    function updatePosition() {
+        element.style.left = (signature.x * 100) + "%";
+        element.style.top = (signature.y * 100) + "%";
+    }
+
+    updatePosition();
+
+    let dragStart = null;
+
+    element.addEventListener("pointerdown", event => {
+        if (event.target === removeButton) return;
+
+        event.stopPropagation();
+
+        dragStart = {
+            clientX: event.clientX,
+            clientY: event.clientY,
+            x: signature.x,
+            y: signature.y
+        };
+
+        element.setPointerCapture(event.pointerId);
+    });
+
+    element.addEventListener("pointermove", event => {
+        if (!dragStart) return;
+
+        const rect =
+            renderedPages[pageIndex].wrapper.getBoundingClientRect();
+
+        signature.x = Math.max(
+            0,
+            Math.min(
+                1 - signature.width,
+                dragStart.x +
+                (event.clientX - dragStart.clientX) / rect.width
+            )
+        );
+
+        signature.y = Math.max(
+            0,
+            Math.min(
+                1 - signature.height,
+                dragStart.y +
+                (event.clientY - dragStart.clientY) / rect.height
+            )
+        );
+
+        updatePosition();
+    });
+
+    element.addEventListener("pointerup", () => {
+        dragStart = null;
+    });
+
+    element.addEventListener("pointercancel", () => {
+        dragStart = null;
+    });
+}
+
+async function generateSignedPDF() {
+    if (!originalPDF) {
+        throw new Error("Last opp en PDF først.");
+    }
+
+    const pdf = await PDFLib.PDFDocument.load(
+        originalPDF.slice(0)
+    );
+
+    for (const signature of signatures) {
+        const page = pdf.getPage(signature.page);
+
+        const pngImage = await pdf.embedPng(signature.image);
+
+        const { width, height } = page.getSize();
+
+        page.drawImage(pngImage, {
+            x: signature.x * width,
+            y: height -
+                (signature.y + signature.height) * height,
+            width: signature.width * width,
+            height: signature.height * height
+        });
+    }
+
+    return await pdf.save();
+}
+
+async function createPDFBlob() {
+    const bytes = await generateSignedPDF();
+
+    return new Blob([bytes], {
+        type: "application/pdf"
+    });
+}
+
+$("downloadPDF").addEventListener("click", async () => {
+    try {
+        const blob = await createPDFBlob();
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "signert.pdf";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    } catch (error) {
+        alert("Feil ved lagring: " + error.message);
+    }
+});
+
+$("printPDF").addEventListener("click", async () => {
+    try {
+        const blob = await createPDFBlob();
+        const url = URL.createObjectURL(blob);
+
+        const printWindow = window.open(url, "_blank");
+
+        if (!printWindow) {
+            alert(
+                "Nettleseren blokkerte vinduet. " +
+                "Last ned PDF-en og skriv den ut derfra."
+            );
+        } else {
+            $("status").textContent =
+                "PDF åpnet i ny fane. Velg Skriv ut i PDF-viseren.";
+        }
+
+        setTimeout(() => URL.revokeObjectURL(url), 120000);
+
+    } catch (error) {
+        alert("Feil ved utskrift: " + error.message);
+    }
+});
+</script>
+
+</body>
+</html>
